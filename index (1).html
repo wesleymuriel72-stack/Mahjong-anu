@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2052%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2252%22%20height%3D%2248%22%20rx%3D%229%22%20fill%3D%22%23e8e2d6%22/%3E%3Cg%20transform%3D%22translate%280%200%29%22%3E%3Cpath%20d%3D%22M18%2031%206%2046l6%201%2012-13z%22%20fill%3D%22%2314141a%22/%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2226%22%20rx%3D%2213%22%20ry%3D%228.500%22%20transform%3D%22rotate%28-38%2024%2026%29%22%20fill%3D%22%2314141a%22/%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2215%22%20r%3D%226.500%22%20fill%3D%22%2314141a%22/%3E%3Cpath%20d%3D%22M33%209.500C37%202%2046%205%2047%2016c-3-1-7%200-10%203z%22%20fill%3D%22%2314141a%22/%3E%3Cpath%20d%3D%22M15%2022c6-7%2017-6%2020%203-6%204-13%207-21%209-1-4-1-8%201-12z%22%20fill%3D%22%2314141a%22%20style%3D%22stroke%3A%23e8e2d6%22%20stroke-width%3D%221.600%22/%3E%3Cpath%20d%3D%22M18%2027l12-3m-14%208%2013-4m-11%208%208-3%22%20style%3D%22stroke%3A%23e8e2d6%22%20stroke-width%3D%221.200%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2214%22%20r%3D%221.900%22%20fill%3D%22%23f3efe6%22/%3E%3Ccircle%20cx%3D%2234.500%22%20cy%3D%2214%22%20r%3D%22.8%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M23%2033v8m5-9v8%22%20stroke%3D%22%2314141a%22%20stroke-width%3D%222.200%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cpath%20d%3D%22M8%2042.500h38%22%20stroke%3D%22%2314141a%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%222.500%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mahjong Anu 麻雀</title>
+<meta name="description" content="Mahjong Anu: mahjong japonês (riichi) e chinês contra três robôs.">
+<style>
+:root{--bg:#edebe9;--head:#e2e0dd;--panel:#fff;--card:#f6f5f3;--fg:#262421;--mut:#6b6a68;--green:#81b64b;--line:#d7d5d2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#312e2b;--head:#262421;--panel:#262421;--card:#2b2926;--fg:#fff;--mut:#a5a3a0;--line:#3a3733}}
+:root[data-theme="dark"]{--bg:#312e2b;--head:#262421;--panel:#262421;--card:#2b2926;--fg:#fff;--mut:#a5a3a0;--line:#3a3733}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--head);padding:8px 12px;font-size:1.05rem}
+header b{font-weight:800}header span{color:var(--green)}
+.wrap{max-width:620px;margin:0 auto;padding:6px;display:grid;gap:8px;grid-template-columns:1fr}
+.box{background:var(--panel);border-radius:10px;padding:10px;margin-bottom:12px}
+.tbl{position:relative;max-width:520px;margin:8px auto;background:#f2b632;border-radius:14px;padding:7px}
+.tab{position:absolute;background:#c98a1a;border-radius:3px}
+.tab.a{top:-8px;left:38%;width:24%;height:9px}.tab.b{bottom:-8px;left:38%;width:24%;height:9px}
+.tab.c{left:-4px;top:38%;height:24%;width:9px}.tab.d{right:-4px;top:38%;height:24%;width:9px}
+.felt{position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr auto;gap:3px;aspect-ratio:1/1;background:#6a9a2a;border-radius:8px;padding:5px;color:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.fall-layer{position:absolute;inset:0;overflow:hidden;border-radius:8px;pointer-events:none;z-index:4}
+.tile-fall{position:absolute;display:block;width:var(--tw);aspect-ratio:40/54;opacity:0;transform:translateY(-120px) rotate(var(--angle));filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));transition:transform 1.1s cubic-bezier(.3,.1,.6,1),opacity .2s}
+.anu-fall{position:absolute;display:block;width:40px;height:38px;color:#14141a;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:anu-drop-hop 2.5s cubic-bezier(.2,.6,.35,1) forwards}
+@keyframes anu-drop-hop{0%{opacity:0;transform:translateY(-110px) rotate(-8deg)}34%{opacity:1;transform:translateY(0) rotate(0)}51%{transform:translateY(-9px) rotate(-2deg)}61%{transform:translateY(0) rotate(0)}70%{transform:translateY(-5px) rotate(1deg)}79%{transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(2px) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.tile-fall,.anu-fall{display:none}}
+.st{display:flex;align-items:center;justify-content:center;gap:1px}
+.st.tp,.st.bt{grid-column:2}.st.tp{grid-row:1}.st.bt{grid-row:3}
+.st.l,.st.r{flex-direction:column;grid-row:2}.st.l{grid-column:1}.st.r{grid-column:3}
+.sp{display:block;width:clamp(10px,3.2vw,17px);height:clamp(11px,3vw,16px);background:#f4a91c;border:1px solid #b97a0c;border-top:4px solid #fff;border-radius:2px}
+.st.l .sp,.st.r .sp{width:clamp(11px,3vw,16px);height:clamp(10px,3.2vw,17px);border-top:1px solid #b97a0c}
+.st.l .sp{border-left:4px solid #fff}.st.r .sp{border-right:4px solid #fff}
+.ctr{grid-column:2;grid-row:2;display:grid;gap:3px;align-content:space-between}
+.row3{display:grid;grid-template-columns:auto 1fr auto;gap:4px;align-items:center}
+.row3.tb{grid-template-columns:1fr auto 1fr;align-items:start}.row3.bb{align-items:end}
+.cb{display:flex;min-width:0}.row3.tb>.cb:last-child{justify-content:flex-end}.cb .sc{width:100%;max-width:96px;font-size:10px}
+.rv{--rt:clamp(15px,4vw,23px);display:grid;grid-template-columns:repeat(6,var(--rt));gap:1px 2px;justify-content:center;min-height:calc(var(--rt)*1.45)}
+.rvt{align-content:end}.rv.l,.rv.r{grid-template-columns:repeat(3,var(--rt));align-content:start;min-width:calc(var(--rt)*3)}
+.t{--w:var(--tw,40px);display:inline-block;width:var(--w);aspect-ratio:40/54;background:linear-gradient(#fffef8,#f1ecd9);border-radius:12%/9%;box-shadow:0 3px 0 #b8b196,0 4px 4px rgba(0,0,0,.4);padding:0;border:0;vertical-align:bottom}
+.t svg{display:block;width:100%;height:100%}
+svg text{text-anchor:middle;font-weight:700;font-family:"Noto Serif CJK JP","Noto Sans CJK JP","Hiragino Mincho ProN","Yu Mincho","SimSun","Microsoft YaHei",serif}
+.rv .t{--tw:var(--rt)}
+.sm{--tw:24px}.xs{--tw:17px}
+.last{outline:3px solid #f5c542;outline-offset:1px}
+.hub{display:grid;gap:2px;font-size:9px;text-align:center;justify-items:center}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+.sc{background:rgba(0,0,0,.28);border-radius:6px;padding:2px 3px;border:2px solid transparent}
+.sc.on{border-color:#f5c542}.sc i{font-style:normal;background:#f7f0dc;color:#222;border-radius:3px;padding:0 3px;margin-right:2px}
+.sc b{display:block;font-size:11px}
+.c{font-size:10px;line-height:1.25}
+.wl{display:flex;gap:1px;justify-content:center;transform:rotate(-4deg);margin:4px 0;width:90%}
+.wl i{flex:1;max-width:15px;height:22px;background:#b9751e;border:1px solid #7a4a10;border-radius:2px}
+.rack{max-width:560px;margin:6px auto;background:linear-gradient(#14566a,#0b3140);border:3px solid #2c8396;border-radius:14px;padding:7px;color:#fff}
+.rk{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:9px}
+.rk .hand{flex:1 1 auto;margin-top:0}
+.mz{--tw:24px;margin-left:auto;padding:4px 6px;background:rgba(0,0,0,.4);border:1px dashed #9cc;border-radius:8px}
+.mz small{display:block;font-size:10px;color:#cde;margin-bottom:3px}
+.mr{display:flex;gap:8px;align-items:flex-end}
+.mg{display:flex;align-items:flex-end;gap:1px;opacity:.85}
+.sd{display:inline-block;position:relative;width:calc(var(--tw)*1.35);height:var(--tw)}
+.sd .t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+.sc i.w0{background:#b3262d;color:#fff}.sc i.w1{background:#1f7a4c;color:#fff}.sc i.w2{background:#7a5320;color:#fff}.sc i.w3{background:#1f4f9b;color:#fff}
+.sc u{text-decoration:none;background:#c0392b;border-radius:3px;padding:0 3px;font-size:9px}
+.botwatch{max-width:560px;margin:6px auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px}.botwatch h2{margin-bottom:5px}.botgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.botcard{min-width:0;background:var(--card);border-radius:7px;padding:5px;font-size:10px}.botcard b{display:block;margin-bottom:3px}.botquote{margin:0 0 5px;padding:5px 6px;border:1px solid #e1ddd3;border-radius:6px;background:#fff;color:#252525;text-align:left;font-size:9px;line-height:1.25;overflow-wrap:anywhere}.botquote cite{display:block;margin-top:3px;color:#68645d;font-size:8px;line-height:1.2;font-style:normal}.botquote a{color:inherit;text-decoration:underline;text-decoration-color:#aaa}.backs{display:flex;gap:2px;flex-wrap:wrap;margin:3px 0}.backs i{width:10px;height:14px;background:linear-gradient(135deg,#f8e8b6,#c99b42);border:1px solid #9b742e;border-radius:2px;box-shadow:0 1px 1px #0002}.backs i.drawn{background:linear-gradient(135deg,#fff2c7,#e5a72c);outline:2px solid #f5c542;outline-offset:1px}.botcard.active{outline:2px solid #f5c542}.botcard .botstate{display:block;color:var(--mut);font-size:9px;margin-top:2px}.botmeld{display:flex;gap:2px;flex-wrap:wrap;margin-top:3px}.botmeld .t{--tw:17px}.feed{max-width:560px;margin:6px auto;background:var(--card);border-radius:8px;padding:7px;font-size:11px}.feed div{padding:2px 0;border-bottom:1px solid var(--line)}.feed div:last-child{border:0}
+.mb{display:inline-flex;align-items:center;gap:1px;margin-left:2px}
+.big{font-size:18px;font-weight:800}
+.hand{--tw:clamp(22px,6.5vw,36px);display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;margin-top:3px}
+.hand .d{margin-left:8px;position:relative;box-shadow:0 0 0 3px #f5c542,0 4px 4px rgba(0,0,0,.4)}
+.hand .d::before{content:"\25bc";position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:#f5c542;font-size:12px}
+.meld{display:inline-flex;gap:1px;margin-right:8px;background:rgba(0,0,0,.25);padding:2px;border-radius:6px}
+button.t{cursor:pointer}button.t:disabled{opacity:.55;cursor:default}
+.msg{min-height:1.3em;margin-top:4px;font-size:.82rem}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0;min-height:42px}
+.btn{font:inherit;font-weight:800;padding:10px 14px;border-radius:8px;border:0;border-bottom:3px solid #5d8a33;background:var(--green);color:#fff;cursor:pointer;font-size:.95rem}
+.btn.alt{background:var(--card);color:var(--fg);border-bottom-color:var(--line)}
+.btn.on{background:var(--green);color:#fff;border-bottom-color:#5d8a33}
+.btn.big{width:100%;font-size:1.05rem;padding:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+h2{font-size:.95rem;margin:0 0 6px}
+.mut{color:var(--mut);font-size:.85rem}
+.res{background:var(--panel);border-radius:10px;padding:10px}
+.res .row{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px;--tw:24px}
+.revealhand{margin-top:10px;padding:8px;background:var(--card);border-radius:8px}.revealhand .row{align-items:flex-end;gap:2px}.revealhand .meld{background:rgba(129,182,75,.18);border:1px solid var(--green)}.revealhand b{font-size:.9rem}
+.pay{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+.pl{color:#2e9d4a}.mi{color:#c0392b}
+header{display:flex;justify-content:space-between;align-items:center}.hb{font:inherit;font-weight:800;padding:6px 14px;border-radius:8px;border:0;background:var(--green);color:#fff;cursor:pointer}
+.off{display:none!important}
+.menu{max-width:440px;margin:24px auto;padding:0 12px}.mcard{background:#174f3b;border-radius:16px;padding:18px;display:grid;gap:12px}.mcard h1{color:#fff;text-align:center;margin:0 0 4px;font-size:2rem}.mbtn{font:inherit;font-weight:800;font-size:1.15rem;padding:20px;border:0;border-radius:12px;background:#e8e2d6;color:#1c3a2c;cursor:pointer}
+.sub{max-width:760px;margin:10px auto;padding:0 8px}.h1{font-size:1.25rem;margin:0 0 7px}.pg{--tw:clamp(44px,12vw,64px);display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.pc{margin:0;text-align:center;font-size:11px;max-width:80px}.pc figcaption{margin-top:5px}
+.sub input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}.sub ul{margin:6px 0;padding-left:18px}
+.lg{--lgbg:var(--head);display:flex;align-items:center;gap:8px}.lg svg{width:36px;height:33px;display:block}.lg #lg1{color:var(--fg)}.logo-drop{display:flex;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}.logo-drop:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
+.lgbig{--lgbg:#174f3b;color:#e8e2d6;display:inline-block}.lgbig svg{width:58px;height:54px;display:block;margin:0 auto 4px}.mcard h1 small{font-size:.9rem;opacity:.7}
+
+</style>
+</head>
+<body>
+<header><div class="lg"><button id="lg1" class="logo-drop" type="button" aria-label="Soltar uma peça na mesa" title="Clique para soltar uma peça na mesa"></button> <b id="sn"></b></div><button class="hb off" id="hb" data-v="menu">Menu</button></header>
+<div id="v-menu" class="menu"><div class="mcard"><h1><span class="lgbig" id="lg2"></span><br><span id="sn2"></span> <small>麻雀</small></h1><button class="mbtn" data-v="start">Jogar</button><button class="mbtn" data-v="tiles">Conheça as peças</button><button class="mbtn" data-v="set">Configurações</button></div></div>
+<div id="v-start" class="sub off"><div class="box"><h1 class="h1">Regras antes de jogar</h1><h2>Modo de jogo</h2><div class="tabs"><button class="btn alt" data-mode="jp">日本 Japonês</button><button class="btn alt" data-mode="cn">中国 MCR Chinês</button></div><h2>Regras</h2><p id="start-rules" class="mut"></p><button class="btn big" data-a="begin">Começar partida</button><button class="btn alt" data-v="menu">Voltar</button></div></div>
+<div id="v-tiles" class="sub off"><div class="box"><h1 class="h1">Conheça as peças</h1><div id="tiles"></div></div></div>
+<div id="v-set" class="sub off"><div class="box"><h2>Modo de jogo</h2><div class="tabs"><button class="btn alt" data-mode="jp">日本 Japonês</button><button class="btn alt" data-mode="cn">中国 MCR Chinês</button></div><p class="mut">Vale a partir da próxima partida.</p><h2>Dificuldade dos robôs</h2><div class="tabs" style="grid-template-columns:repeat(3,1fr)"><button class="btn alt" data-dif="f">Fácil</button><button class="btn alt" data-dif="n">Normal</button><button class="btn alt" data-dif="d">Difícil</button></div><p class="mut">Vale a partir da próxima partida. No Fácil as mãos iniciais são equilibradas, os robôs erram mais e pensam mais devagar.</p><h2>Idioma</h2><div class="tabs"><button class="btn alt" data-lang="pt">Português</button><button class="btn alt" data-lang="en">English</button></div><h2>Tema</h2><div class="tabs" style="grid-template-columns:repeat(3,1fr)"><button class="btn alt" data-th="auto">Auto</button><button class="btn alt" data-th="light">Claro</button><button class="btn alt" data-th="dark">Escuro</button></div></div></div>
+<div class="wrap off" id="v-game">
+ <section>
+  <div id="table"></div>
+  <div class="act" id="acts"></div>
+  <div id="res"></div>
+ </section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let NAMES=['Você','Haru','Ren','Sora'],WN='東南西北',NUM='一二三四五六七八九',DR='中發白';
+const CL={g:'#1e7a4a',r:'#c0392b',b:'#1f5fa8'};
+const PIN=[0,[[20,27,'o']],[[20,15,'b'],[20,39,'g']],[[10,11,'b'],[20,27,'r'],[30,43,'g']],[[12,16,'b'],[28,16,'g'],[12,38,'g'],[28,38,'b']],[[11,15,'b'],[29,15,'b'],[20,27,'r'],[11,39,'b'],[29,39,'b']],[[12,12,'g'],[28,12,'g'],[12,28,'r'],[28,28,'r'],[12,43,'r'],[28,43,'r']],[[9,9,'g'],[20,14,'g'],[31,19,'g'],[12,33,'r'],[28,33,'r'],[12,46,'r'],[28,46,'r']],[[12,9,'b'],[28,9,'b'],[12,20,'b'],[28,20,'b'],[12,33,'b'],[28,33,'b'],[12,45,'b'],[28,45,'b']],[[9,12,'g'],[20,12,'g'],[31,12,'g'],[9,27,'r'],[20,27,'r'],[31,27,'r'],[9,42,'b'],[20,42,'b'],[31,42,'b']]];
+const SOU=[0,0,[[20,14,'g'],[20,40,'g']],[[20,13,'g'],[11,40,'g'],[29,40,'g']],[[11,14,'g'],[29,14,'g'],[11,40,'g'],[29,40,'g']],[[11,14,'g'],[29,14,'g'],[20,27,'r'],[11,40,'g'],[29,40,'g']],[[9,14,'g'],[20,14,'g'],[31,14,'g'],[9,40,'g'],[20,40,'g'],[31,40,'g']],[[20,9,'r'],[9,27,'g'],[20,27,'b'],[31,27,'g'],[9,44,'g'],[20,44,'b'],[31,44,'g']],[[8,14,'g'],[16,14,'g'],[24,14,'g'],[32,14,'g'],[8,40,'g'],[16,40,'g'],[24,40,'g'],[32,40,'g']],[[9,9,'g'],[20,9,'g'],[31,9,'g'],[9,27,'g'],[20,27,'r'],[31,27,'g'],[9,45,'g'],[20,45,'g'],[31,45,'g']]];
+const FC={};
+function bloom(x,y,color,count=5){
+ const petals=Array.from({length:count},(_,i)=>`<path d="M0 0C-1.3-1.5-1.4-4 0-5.3 1.4-4 1.3-1.5 0 0Z" transform="rotate(${i*360/count})" fill="none" stroke="${color}" stroke-width=".65"/>`).join('');
+ return `<g transform="translate(${x} ${y})">${petals}<circle r="1.1" fill="none" stroke="#9b7833" stroke-width=".6"/><circle r=".35" fill="#9b7833"/></g>`}
+function botanical(t){
+ const stem='<g fill="none" stroke="#286b48" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round">';
+ if(t==34)return `${stem}<path d="M20 47Q19 31 16 16M19 46Q15 34 8 27M20 45Q23 31 30 18M19 44Q14 39 8 38M20 39Q27 34 33 32"/><path d="M8 27Q14 26 17 34Q11 34 8 27M30 18Q24 20 23 28Q29 26 30 18M8 38Q14 35 18 42Q12 44 8 38M33 32Q26 30 22 37Q29 38 33 32" stroke-width=".6"/><path d="M11 30l5 3m9-7 4-6M11 40l5 1m8-6 7-2" stroke-width=".45"/></g>${bloom(15,17,'#b8443d',4)}${bloom(29,18,'#b8443d',4)}${bloom(11,25,'#b8443d',4)}`;
+ if(t==35)return `${stem}<path d="M19 46Q20 33 20 23M21 45Q27 35 29 24M18 45Q12 36 10 28"/><path d="M11 38Q17 33 20 39Q16 43 11 38ZM29 36Q23 31 20 37Q24 41 29 36Z" stroke-width=".65"/><path d="M11 38q5-1 9 1m9-3q-5 0-9 1" stroke-width=".45"/></g>${bloom(20,21,'#b8443d',9)}`;
+ if(t==36||t==40)return `${stem}<path d="M20 47Q20 34 20 25M20 39Q12 34 9 29M20 35Q27 31 31 25"/><path d="M9 29Q15 27 18 36Q12 36 9 29M31 25Q25 23 22 33Q28 33 31 25" stroke-width=".6"/><path d="M10 30l6 4m7-3 7-5" stroke-width=".45"/></g>${bloom(20,18,t==36?'#b8443d':'#aa7b32',t==36?12:14)}`;
+ if(t==37||t==38)return `${stem}<path d="M7 46Q18 34 18 24T32 9M15 37Q10 32 9 27M20 28Q26 27 29 22M24 19Q20 15 20 11"/><path d="M9 27Q14 27 16 34Q11 34 9 27M29 22Q24 21 22 28Q27 29 29 22" stroke-width=".6"/><path d="M10 28l5 4m8-5 5-4" stroke-width=".45"/></g>${bloom(13,31,'#b8443d',5)}${bloom(20,22,'#b8443d',5)}${bloom(29,14,'#b8443d',5)}${bloom(22,12,'#b8443d',5)}`;
+ if(t==39)return `${stem}<path d="M20 47Q18 30 21 13M19 37Q13 30 9 28M20 30Q27 24 31 22M20 22Q14 18 11 16"/><path d="M9 28Q15 27 18 35Q12 35 9 28M31 22Q25 21 22 29Q28 29 31 22M11 16Q16 15 19 22Q14 23 11 16" stroke-width=".6"/><path d="M10 29l6 4m7-5 7-5m-18-6 5 5" stroke-width=".45"/></g>${bloom(21,14,'#8e6e9e',4)}${bloom(13,22,'#8e6e9e',4)}${bloom(28,20,'#8e6e9e',4)}`;
+ return `${stem}<path d="M20 47Q19 28 20 10M20 37Q12 28 9 28M20 30Q28 21 31 21M20 23Q13 16 11 15M20 17Q26 11 28 10"/><path d="M9 28Q13 24 16 32Q12 33 9 28M31 21Q27 18 24 25Q28 26 31 21M11 15Q15 12 17 20Q13 20 11 15M28 10Q24 8 22 15Q26 16 28 10" stroke-width=".6"/><path d="M10 28l5 2m10-6 5-2m-18-7 4 3m7-3 5-4" stroke-width=".45"/></g>`}
+function bamboo(x,y,c){
+ const color=CL[c],dark=c=='g'?'#145b37':c=='b'?'#164477':'#982d25';
+ return `<path d="M${x} ${y-7}C${x-1.5} ${y-3} ${x-1.2} ${y+3} ${x} ${y+7}M${x+.4} ${y-7}C${x+1.8} ${y-3} ${x+1.4} ${y+3} ${x+.4} ${y+7}" fill="none" stroke="${dark}" stroke-width=".75" stroke-linecap="round"/><path d="M${x-1.8} ${y-6}Q${x} ${y-7.5} ${x+2} ${y-6}M${x-1.7} ${y}Q${x} ${y-1} ${x+1.8} ${y}M${x-1.8} ${y+6}Q${x} ${y+7.5} ${x+2} ${y+6}" fill="none" stroke="${color}" stroke-width=".75" stroke-linecap="round"/><path d="M${x-1.1} ${y-5.4}h1.7M${x-.8} ${y+.2}h1.2M${x-1.1} ${y+5.4}h1.7" fill="none" stroke="${dark}" stroke-width=".4"/>`}
+function bambooOne(){
+ return '<g fill="none" stroke="#1e7a4a" stroke-linecap="round" stroke-linejoin="round"><path d="M19 48Q18 28 20 7M21 48Q22 28 21 7" stroke-width="1"/><path d="M18 13Q20 11 22 13M18 27Q20 25 22 27M18 41Q20 39 22 41" stroke-width="1.2"/><path d="M19 43Q14 36 8 36Q11 42 19 45M20 34Q27 26 33 26Q30 33 21 36M20 21Q14 14 9 16Q12 21 20 23M21 16Q27 9 31 10Q29 16 21 19" stroke-width=".8"/><path d="M10 37l8 6m14-16-10 8M10 17l9 5m11-11-8 7" stroke-width=".45"/></g>'}
+function face(t){
+ if(FC[t])return FC[t];
+ if(t>=34)return FC[t]=botanical(t);
+ const k=t/9|0,n=t%9+1;let s='';
+ const cn=k>0?'':`<text x="3" y="10" style="text-anchor:start" font-size="9" fill="${k==0?'#c0392b':k==1?'#1e7a4a':'#1f5fa8'}" font-family="sans-serif">${n}</text>`;
+ if(t<9)s=`<text x="20" y="24" font-size="21" fill="#222">${NUM[t]}</text><text x="20" y="47" font-size="21" fill="#c0392b">萬</text>`+cn;
+ else if(t<18){
+  if(n==1)s=bambooOne()+cn;
+  else s=SOU[n].map(([x,y,c])=>bamboo(x,y,c)).join('')+cn;
+ }else if(t<27){
+  s=PIN[n].map(([x,y,c])=>c=='o'?'<circle cx="20" cy="27" r="13" fill="none" stroke="#1e7a4a" stroke-width="2.2"/><circle cx="20" cy="27" r="8" fill="none" stroke="#c0392b" stroke-width="2"/><circle cx="20" cy="27" r="3" fill="#1f5fa8"/>':`<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${CL[c]}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2" fill="${CL[c]}"/>`).join('')+cn;
+ }else if(t<31)s=`<text x="20" y="38" font-size="32" fill="#222">${WN[t-27]}</text>`;
+ else if(t==33)s='';
+ else s=`<text x="20" y="38" font-size="32" fill="${t==31?'#c0392b':'#1e7a4a'}">${DR[t-31]}</text>`;
+ return FC[t]=s}
+const tile=(t,cls='',tag='span',at='')=>`<${tag} class="t ${cls}" ${at}><svg viewBox="0 0 40 54">${face(t)}</svg></${tag}>`;
+const back=(h)=>`<span class="bk ${h?'h':''}"></span>`;
+const cnt=a=>{const c=Array(34).fill(0);a.forEach(t=>{if(t<34)c[t]++});return c};
+const sum=c=>c.reduce((a,b)=>a+b,0);
+const MCR_MIN_FAN=8;
+const RULES={
+ jp:'Riichi simplificado · 136 peças · 25.000 pontos iniciais · quatro mãos do Leste. A mão vencedora precisa de quatro grupos e um par, ou sete pares, além de pelo menos um yaku. Yaku disponíveis: Tanyao, yakuhai de dragões/ventos, sete pares, todos pung, Chinitsu, Honitsu, Riichi e Tsumo fechado. Dora aumenta han, mas não é yaku. Pagamentos incluem dealer e honba. Pon permitido; sem Chi, Kan, Pinfu ou yaku de espera.',
+ cn:'MCR simplificado · 144 peças, incluindo flores substituídas pela muralha · quatro mãos do Leste · mínimo de 8 fan para vencer. Padrões disponíveis: todos verdes, todos honores, todos terminais, sete pares, cor pura/mista, todos pung, mão simples, sem honores, todos os tipos, pung oculto, pung de dragão/vento, todos chow, sequência pura 1–9, chow duplo puro, chow triplo misto, flores e vitória por compra. Pon permitido; sem Chi, Kan ou os 81 padrões completos do MCR.'
+};
+const RULES_EN={
+ jp:'Simplified Riichi · 136 tiles · 25,000 starting points · four East hands. A winning hand needs four groups and a pair, or seven pairs, plus at least one yaku. Available yaku: Tanyao, dragon/wind yakuhai, seven pairs, all pungs, Chinitsu, Honitsu, Riichi, and closed Tsumo. Dora add han but are not yaku. Payments include dealer and honba. Pon is allowed; no Chi, Kan, Pinfu, or wait-based yaku.',
+ cn:'Simplified MCR · 144 tiles, including flowers replaced from the wall · four East hands · at least 8 fan to win. Available patterns: all green, all honors, all terminals, seven pairs, pure/mixed flush, all pungs, all simples, no honors, all types, concealed pungs, dragon/wind pungs, all chows, pure straight 1–9, pure double chow, mixed triple chow, flowers, and self-draw. Pon is allowed; Chi, Kan, and the complete set of 81 MCR patterns are not included.'
+};
+let mode='jp',S=null,G=null,LANG='pt',LT=0;
+
+function sets(c,i=0){
+ while(i<34&&!c[i])i++;
+ if(i>=34)return true;
+ if(c[i]>=3){c[i]-=3;const r=sets(c,i);c[i]+=3;if(r)return true}
+ if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;const r=sets(c,i);c[i]++;c[i+1]++;c[i+2]++;if(r)return true}
+ return false}
+function win(c,nm=0){
+ const n=sum(c);if(n!==14-3*nm)return false;
+ if(nm===0&&n==14&&c.filter(x=>x==2).length==7)return true;
+ for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;const r=sets(c);c[i]+=2;if(r)return true}
+ return false}
+function tenpai(c,nm=0){for(let t=0;t<34;t++)if(c[t]<4){c[t]++;const w=win(c,nm);c[t]--;if(w)return true}return false}
+function calcFu(P,tsumo,wt,sw){
+ const closed=!P.melds.length;
+ if(closed&&sum(P.c)==14&&P.c.filter(x=>x==2).length==7)return 25;
+ const yo=i=>i>=27||i%9==0||i%9==8,c=P.c.slice();
+ let base=20+(closed&&!tsumo?10:0)+(tsumo?2:0),best=0;
+ P.melds.forEach(t=>base+=yo(t)?4:2);
+ const pf=i=>(i>=31?2:0)+(i==27?2:0)+(i==27+sw?2:0);
+ const dec=(i,acc)=>{
+  while(i<34&&!c[i])i++;
+  if(i>=34){best=Math.max(best,acc);return}
+  if(c[i]>=3){c[i]-=3;dec(i,acc+(yo(i)?8:4)/(!tsumo&&i==wt?2:1));c[i]+=3}
+  if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;dec(i,acc);c[i]++;c[i+1]++;c[i+2]++}
+ };
+ for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;dec(0,pf(i));c[i]+=2}
+ let f=base+best;if(!closed&&!tsumo&&f<30)f=30;
+ return Math.ceil(f/10)*10}
+function mcrSplits(c,nm){
+ const out=[],work=c.slice();
+ const rec=(i,used,pair,parts)=>{
+  while(i<34&&!work[i])i++;
+  if(i==34){if(pair&&used+nm==4)out.push(parts.slice());return}
+  if(!pair&&work[i]>=2){work[i]-=2;rec(i,used,true,parts);work[i]+=2}
+  if(used+nm<4){
+   if(work[i]>=3){work[i]-=3;parts.push({type:'pung',tile:i});rec(i,used+1,pair,parts);parts.pop();work[i]+=3}
+   if(i<27&&i%9<7&&work[i+1]&&work[i+2]){
+    work[i]--;work[i+1]--;work[i+2]--;parts.push({type:'chow',tile:i});
+    rec(i,used+1,pair,parts);parts.pop();work[i]++;work[i+1]++;work[i+2]++}
+  }
+ };
+ rec(0,0,false,[]);
+ return out}
+function scoreMCR(P,tsumo,p,wt){
+ const all=P.c.slice(),sw=(p-S.k%4+4)%4,flowers=P.flowers||[];
+ P.melds.forEach(t=>all[t]+=3);
+ const seven=!P.melds.length&&P.c.filter(x=>x==2).length==7;
+ const splits=seven?[[]]:mcrSplits(P.c,P.melds.length);
+ if(!splits.length)return null;
+ const tiles=[];all.forEach((n,i)=>{for(let k=0;k<n;k++)tiles.push(i)});
+ const honors=tiles.filter(t=>t>=27),suits=new Set(tiles.filter(t=>t<27).map(t=>t/9|0));
+ const simple=tiles.every(t=>t<27&&t%9>0&&t%9<8);
+ const fullFlush=suits.size==1&&!honors.length,halfFlush=suits.size==1&&honors.length>0;
+ const allHonors=tiles.length>0&&tiles.every(t=>t>=27);
+ const allTerminals=tiles.length>0&&tiles.every(t=>t<27&&(t%9==0||t%9==8));
+ const allGreen=tiles.length>0&&tiles.every(t=>[10,11,12,14,16,32].includes(t));
+ const dragonSets=[31,32,33].filter(t=>all[t]>=3).length,dragonPair=[31,32,33].some(t=>all[t]==2);
+ const windSets=[27,28,29,30].filter(t=>all[t]>=3).length,windPair=[27,28,29,30].some(t=>all[t]==2);
+ const allTypes=[0,1,2].filter(s=>suits.has(s)).length+
+  (tiles.some(t=>t>=27&&t<31)?1:0)+(tiles.some(t=>t>=31)?1:0);
+ let best=null;
+ for(const part of splits){
+  const groups=part.concat(P.melds.map(t=>({type:'pung',tile:t})));
+  const pungs=groups.filter(x=>x.type=='pung'),chows=groups.filter(x=>x.type=='chow').map(x=>x.tile);
+  const concealed=pungs.filter(x=>!(!tsumo&&x.tile==wt)).length;
+  const ys=[];let fan=0;
+  const add=(name,value)=>{ys.push(name+' ('+value+')');fan+=value};
+  if(allGreen)add('Todos verdes',88);
+  else if(allHonors)add('Todos os honores',64);
+  else if(allTerminals)add('Todos terminais',64);
+  else{
+   if(seven)add('Sete pares',24);
+   if(fullFlush)add('Uma cor pura',24);
+   else if(halfFlush)add('Uma cor mista',6);
+   if(!seven&&pungs.length==4)add('Todos pung',6);
+   if(simple)add('Mão simples',2);
+   if(!honors.length)add('Sem honores',1);
+   if(allTypes==5)add('Todos os tipos',6);
+   if(!seven){
+    if(concealed>=4)add('Quatro pung ocultos',64);
+    else if(concealed==3)add('Três pung ocultos',16);
+    else if(concealed==2)add('Dois pung ocultos',2)}
+   if(dragonSets==3)add('Três pung de dragão',88);
+   else if(dragonSets==2&&dragonPair)add('Dois pung e par de dragão',64);
+   else [31,32,33].forEach(t=>{if(all[t]>=3)add('Pung de dragão '+DR[t-31],2)});
+   if(windSets==4)add('Quatro pung de vento',88);
+   else if(windSets==3&&windPair)add('Três pung e par de vento',64);
+   else if(windSets==3)add('Três pung de vento',16);
+   else{
+    if(all[27]>=3)add('Pung do vento leste',2);
+    if(all[27+sw]>=3)add('Pung do vento próprio',2)}
+   if(chows.length==4)add('Todos chow',2);
+   for(let suit=0;suit<3;suit++){
+    const starts=chows.filter(t=>(t/9|0)==suit).map(t=>t%9);
+    if([0,3,6].every(t=>starts.includes(t)))add('Sequência pura 1–9',16);
+    if(starts.some((t,i)=>starts.indexOf(t)!==i))add('Chow duplo puro',1)}
+   if([0,1,2].some(rank=>[0,1,2].every(s=>chows.includes(s*9+rank))))add('Chow triplo misto',8);
+  }
+  if(flowers.length)add('Flores e estações',flowers.length);
+  if(tsumo)add('Vitória por compra',1);
+  if(fan>=MCR_MIN_FAN&&(!best||fan>best.han))best={ys,han:fan,fu:0};
+ }
+ return best}
+function score(P,tsumo,p,wt){
+ const J=G.mode=='jp',all=P.c.slice(),sw=(p-S.k%4+4)%4;
+ if(!J)return scoreMCR(P,tsumo,p,wt);
+ P.melds.forEach(t=>all[t]+=3);
+ const closed=!P.melds.length,ys=[];let h=0;
+ const add=(n,j,f)=>{ys.push(n);h+=J?j:f};
+ const tl=[];all.forEach((n,i)=>{if(n)tl.push(i)});
+ const hon=tl.some(i=>i>=27),suits=new Set(tl.filter(i=>i<27).map(i=>i/9|0));
+ if(tl.every(i=>i<27&&i%9>0&&i%9<8))add(L().tan,1,1);
+ [31,32,33].forEach(i=>{if(all[i]>=3)add(L().dr+' '+DR[i-31],1,1)});
+ if(all[27]>=3)add(L().bk,1,1);
+ if(all[27+sw]>=3)add(L().jk,1,1);
+ if(closed&&P.c.filter(x=>x==2).length==7)add(L().sp,2,3);
+ else if(P.c.every(x=>x==0||x==2||x==3)&&P.c.filter(x=>x==2).length==1)add(L().tt,2,3);
+ if(suits.size==1&&!hon)add(L().ch,closed?6:5,7);
+ else if(suits.size==1&&hon)add(L().ho,closed?3:2,3);
+ if(P.riichi)add('Riichi',1,0);
+ if(tsumo&&(closed||!J))add(L().tm,1,1);
+ if(J&&!ys.length)return null;
+ if(J&&all[G.dora]){ys.push('Dora ドラ x'+all[G.dora]);h+=all[G.dora]}
+ return {ys,han:h,fu:J?calcFu(P,tsumo,wt,sw):0}}
+function ronCheck(p,t){const P=G.H[p];P.c[t]++;let r=null;if(win(P.c,P.melds.length))r=score(P,false,p,t);P.c[t]--;return r}
+const nextDora=t=>t<27?(t%9==8?t-8:t+1):t<31?(t==30?27:t+1):(t==33?31:t+1);
+
+function newGame(){
+ NAMES=['Você'].concat(botNames());
+ const speaks=Math.random()<BOT_SPEECH_CHANCE,quoteIndex=Math.random()*BOT_QUOTES.length|0;
+ lastDropWall=-1;
+ S={pts:Array(4).fill(mode=='jp'?25000:0),k:0,hon:0,stk:0,speech:speaks?{speaker:1+(Math.random()*3|0),quote:{en:BOT_QUOTES[quoteIndex],pt:BOT_QUOTES_PT[quoteIndex]},said:false,visible:false}:null};
+ deal()}
+let lastDropWall=-1,lastDropTime=0;
+function botSpeechTurn(p){
+ const match=S,speech=match&&match.speech;
+ if(!speech||speech.said||speech.speaker!==p)return;
+ speech.said=true;speech.visible=true;render();
+ setTimeout(()=>{if(S!==match||match.speech!==speech||!speech.visible)return;speech.visible=false;render()},6500)}
+function replacementTile(p){
+ const P=G.H[p];
+ while(G.wall.length){
+  const t=G.wall.pop();
+  if(t>=34){P.flowers.push(t);continue}
+  return t}
+ return null}
+function drawTile(p){
+ const P=G.H[p];let t=drawFor(p);
+ while(G.mode=='cn'&&t>=34){P.flowers.push(t);t=replacementTile(p);if(t==null)return null}
+ return t}
+function deal(){
+ const w=[];for(let i=0;i<34;i++)for(let k=0;k<4;k++)w.push(i);
+ if(mode=='cn')for(let t=34;t<42;t++)w.push(t);
+ let ok=false,tr=0;
+ do{
+  for(let i=w.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[w[i],w[j]]=[w[j],w[i]]}
+  if(DIF=='d'||mode=='cn')break;
+  const ww=w.slice(0,-1),v=[0,1,2,3].map(p=>sh(cnt(ww.slice(ww.length-13*(p+1),ww.length-13*p)),0));
+  const mx=Math.max(...v),mn=Math.min(...v);
+  ok=mx-mn<=1&&mx<=4;
+  if(ok&&DIF=='f'){const hs=[0,1,2,3].filter(isH).map(p=>v[p]),bs=[0,1,2,3].filter(p=>!isH(p)).map(p=>v[p]);ok=!bs.length||Math.max(...hs)<=Math.min(...bs)}
+ }while(!ok&&++tr<400);
+ G={mode,wall:w,H:[],turn:0,over:false,pend:null,draw:null,tsumo:null,arm:false,res:'',last:null,fin:false,log:[]};
+ G.ind=mode=='jp'?w.pop():null;G.dora=G.ind==null?null:nextDora(G.ind);
+ for(let p=0;p<4;p++){
+  const dealt=w.splice(-13);
+  G.H.push({c:cnt(dealt),flowers:dealt.filter(t=>t>=34),melds:[],riichi:false,disc:[]})}
+ if(mode=='cn')for(let p=0;p<4;p++){
+  const dealtFlowers=G.H[p].flowers.length;
+  for(let i=0;i<dealtFlowers;i++){const t=replacementTile(p);if(t!=null)G.H[p].c[t]++}}
+ turn(S.k%4);
+}
+function exhaustiveDraw(){
+ const D=S.k%4,ready=G.H.map(P=>tenpai(P.c,P.melds.length)),delta=[0,0,0,0];
+ if(G.mode=='jp'){
+  const winners=ready.filter(Boolean).length,losers=4-winners;
+  if(winners&&losers)for(let p=0;p<4;p++)delta[p]=ready[p]?3000/winners:-3000/losers;
+  delta.forEach((v,p)=>S.pts[p]+=v)}
+ G.over=true;G.dr=1;G.next=ready[D]?'rn':'rot';
+ G.res='<b>Empate</b>: a muralha acabou.'+(G.mode=='jp'&&delta.some(Boolean)?'<div class="pay">'+delta.map((v,p)=>`<span>${NAMES[p]}: <b class="${v>=0?'pl':'mi'}">${v>0?'+':''}${v}</b></span>`).join('')+'</div>':'');
+ render()}
+function turn(p){
+ if(G.wall.length<=(G.mode=='jp'?14:0))return exhaustiveDraw();
+ const P=G.H[p],t=drawTile(p);
+ if(t==null)return exhaustiveDraw();
+ P.c[t]++;G.turn=p;G.arm=false;botSpeechTurn(p);G.log.unshift(NAMES[p]+' comprou uma peça.');G.log=G.log.slice(0,10);
+ if(isH(p)){
+  G.draw=t;G.tsumo=win(P.c,P.melds.length)?score(P,true,p,t):null;render();
+  if(P.riichi&&!G.tsumo)setTimeout(()=>{if(G&&!G.over)discard(p,t)},700);
+ }else{
+  render();
+  setTimeout(()=>{
+   if(!G||G.over)return;
+   if(win(P.c,P.melds.length)){const r=score(P,true,p,t);if(r)return finish(p,null,r)}
+   botAct(p,t);
+  },thinkMs());
+ }
+}
+function botPick(c){
+ let best=0,bv=1e9;
+ for(let i=0;i<34;i++)if(c[i]){
+  let v=c[i]*6;
+  if(i<27){const r=i%9;
+   if(r>0)v+=c[i-1]*3;if(r<8)v+=c[i+1]*3;
+   if(r>1)v+=c[i-2]*1.5;if(r<7)v+=c[i+2]*1.5;
+   if(r>0&&r<8)v+=1;}
+  v+=Math.random()*.5;
+  if(v<bv){bv=v;best=i}}
+ return best}
+function sh(c,nm){
+ let best=8-2*nm;
+ const rec=(i,s,t,pr)=>{
+  while(i<34&&!c[i])i++;
+  if(i>=34){const v=8-2*(s+nm)-Math.min(t,4-nm-s)-pr;if(v<best)best=v;return}
+  if(c[i]>=3){c[i]-=3;rec(i,s+1,t,pr);c[i]+=3}
+  if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;rec(i,s+1,t,pr);c[i]++;c[i+1]++;c[i+2]++}
+  if(s+t<4-nm){
+   if(c[i]>=2){c[i]-=2;rec(i,s,t+1,pr);c[i]+=2}
+   if(i<27){const r=i%9;
+    if(r<8&&c[i+1]){c[i]--;c[i+1]--;rec(i,s,t+1,pr);c[i]++;c[i+1]++}
+    if(r<7&&c[i+2]){c[i]--;c[i+2]--;rec(i,s,t+1,pr);c[i]++;c[i+2]++}}}
+  if(!pr&&c[i]>=2){c[i]-=2;rec(i,s,t,1);c[i]+=2}
+  c[i]--;rec(i,s,t,pr);c[i]++
+ };
+ rec(0,0,0,0);
+ if(!nm){let p=0,k=0;for(let i=0;i<34;i++)if(c[i]){k++;if(c[i]>=2)p++}best=Math.min(best,6-p+Math.max(0,7-k))}
+ return best}
+function vis(){const V=Array(34).fill(0);if(G.ind!=null)V[G.ind]++;G.H.forEach(P=>{P.disc.forEach(t=>V[t]++);P.melds.forEach(t=>V[t]+=3)});return V}
+function botChoose(p){
+ const P=G.H[p],c=P.c,nm=P.melds.length,V=vis(),J=G.mode=='jp';
+ const rich=[0,1,2,3].filter(q=>q!=p&&G.H[q].riichi);
+ const safe=i=>rich.every(q=>G.H[q].disc.includes(i));
+ const rel=j=>c[j]||(j<27&&((j%9>0&&c[j-1])||(j%9<8&&c[j+1])||(j%9>1&&c[j-2])||(j%9<7&&c[j+2])));
+ const cand=[];
+ for(let i=0;i<34;i++)if(c[i]){c[i]--;cand.push({i,s:sh(c,nm)});c[i]++}
+ const ms=Math.min(...cand.map(x=>x.s));
+ const pool=cand.filter(x=>x.s==ms);
+ pool.forEach(x=>{
+  c[x.i]--;let u=0;
+  for(let j=0;j<34;j++){const r=4-V[j]-c[j];if(r>0&&rel(j)){c[j]++;if(sh(c,nm)<ms)u+=r;c[j]--}}
+  c[x.i]++;
+  let v=u*10+(x.i>=27?3:(x.i%9==0||x.i%9==8)?1.5:0)+Math.random()*.4;
+  if(J&&x.i==G.dora)v-=6;
+  if(rich.length&&ms>=1)v+=safe(x.i)?1000:(x.i>=27?(V[x.i]>=2?300:100):(x.i%9==0||x.i%9==8)?60:0);
+  x.v=v});
+ if(Math.random()<MIS[DIF]){const alt=cand.filter(x=>x.s<=ms+1);return alt[Math.random()*alt.length|0].i}
+ return pool.reduce((a,b)=>b.v>a.v?b:a).i}
+function botAct(p,t){
+ const P=G.H[p];
+ if(P.riichi)return discard(p,t);
+ const i=botChoose(p);
+ if(G.mode=='jp'&&!P.melds.length&&S.pts[p]>=1000&&G.wall.length>18&&Math.random()<RI[DIF]){
+  P.c[i]--;const ok=tenpai(P.c,P.melds.length);P.c[i]++;
+  if(ok){P.riichi=true;S.pts[p]-=1000;S.stk++;G.log.unshift(NAMES[p]+' declarou Riichi.');G.log=G.log.slice(0,10)}
+ }
+ discard(p,i)}
+function botPon(p,t){
+ if(!G||G.over||t<0)return false;
+ for(let k=1;k<4;k++){
+  const i=(p+k)%4;if(isH(i))continue;
+  const P=G.H[i];
+  if(P.c[t]>=2&&!P.riichi){
+   G.H[p].disc.pop();P.c[t]-=2;P.melds.push(t);G.last=null;G.turn=i;G.log.unshift(NAMES[i]+' fez Pon de '+tile(t)+'.');G.log=G.log.slice(0,10);render();
+   setTimeout(()=>{if(G&&!G.over)botAct(i,-1)},thinkMs());return true}}
+ return false}
+function discard(p,t){
+ const P=G.H[p];P.c[t]--;P.disc.push(t);G.log.unshift(NAMES[p]+' descartou '+tile(t)+'.');G.log=G.log.slice(0,10);
+ G.draw=null;
+ G.last=p;
+ const q=[];
+ for(let k=1;k<4;k++){const i=(p+k)%4,r=ronCheck(i,t);
+  if(isH(i)){const pon=G.H[i].c[t]>=2&&!G.H[i].riichi;if(r||pon)q.push({seat:i,ron:r,pon})}
+  else if(r&&Math.random()>=MISS[DIF])return finish(i,p,r)}
+ G.pq=q;G.pp={p,t};askNext();
+}
+function askNext(){
+ if(G.pq.length){const x=G.pq.shift();G.pend={p:G.pp.p,t:G.pp.t,seat:x.seat,ron:x.ron,pon:x.pon};return render()}
+ G.pend=null;const {p,t}=G.pp;render();
+ if(botPon(p,t))return;
+ setTimeout(()=>{if(G&&!G.over)turn((p+1)%4)},300)}
+function finish(w,from,r){
+ const J=G.mode=='jp',D=S.k%4,d=[0,0,0,0],isD=w==D;
+ if(J){
+  const hn=r.han;let b=hn>=13?8000:hn>=11?6000:hn>=8?4000:hn>=6?3000:Math.min(2000,r.fu*2**(2+hn));
+  const c1=x=>Math.ceil(x/100)*100;
+  if(from!=null){const v=c1(b*(isD?6:4))+300*S.hon;d[from]-=v;d[w]+=v}
+  else for(let i=0;i<4;i++)if(i!=w){const v=c1(b*(isD||i==D?2:1))+100*S.hon;d[i]-=v;d[w]+=v}
+  d[w]+=1000*S.stk;S.stk=0;
+ }else{
+  for(let i=0;i<4;i++)if(i!=w){const v=r.han+(from==null||i==from?8:0);d[i]-=v;d[w]+=v}
+ }
+ d.forEach((v,i)=>S.pts[i]+=v);
+ G.over=true;G.pend=null;G.next=isD?'rn':'rot';G.log.unshift(NAMES[w]+' venceu por '+(from==null?'Tsumo':'Ron sobre '+NAMES[from])+'.');
+ G.pq=[];G.rs={w,from,r:{ys:r.ys,han:r.han,fu:r.fu},d:d.slice(),isD,pts:S.pts.slice()};
+ render()}
+function nextHand(){
+ if(G.next=='rn')S.hon++;else{S.k++;S.hon=G.dr?S.hon+1:0}
+ if(S.k>=4){
+  const o=[0,1,2,3].sort((a,b)=>S.pts[b]-S.pts[a]);
+  G={fin:true,over:true,H:[]};
+  return render()}
+ deal()}
+function riichiOk(t,s=0){const c=G.H[s].c;c[t]--;const ok=tenpai(c,G.H[s].melds.length);c[t]++;return ok}
+function riichiAny(){const c=G.H[0].c;return S.pts[0]>=1000&&c.some((n,t)=>n&&riichiOk(t))}
+const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderLocal(){
+ const T=$('#table'),A=$('#acts'),R=$('#res');
+ if(!G||G.fin){T.innerHTML=G?'':'<div class="tbl"><div class="felt" style="display:flex;align-items:center;justify-content:center;text-align:center"><p>Escolha um modo e toque em <b>Nova partida</b>.</p></div></div>';
+  A.innerHTML=G?'<button class="btn" data-a="new">Nova partida</button>':'';R.innerHTML=G?`<div class="res">${G.res||rankHTML()}</div>`:'';return}
+ const H=G.H,me=H[0],J=G.mode=='jp',D=S.D!=null?S.D:S.k%4;
+ const n=p=>sum(H[p].c);
+ const rv=p=>H[p].disc.map((t,i)=>tile(t,G.last==p&&i==H[p].disc.length-1?'last':'')).join('');
+ const sc=(p,a)=>`<div class="sc ${G.turn==p&&!G.over?'on':''}"><i class="w${(p-D+4)%4}">${WN[(p-D+4)%4]}</i>${NAMES[p]}${H[p].riichi?' <u>RIICHI</u>':''}<b>${S.pts[p]}</b>${H[p].melds.map(t=>`<span class="mb">${tile(t,'xs')}×3</span>`).join('')}</div>`;
+ const wall=Math.max(0,G.wall.length-(J?14:0));
+ const wn=Math.min(12,Math.ceil(wall/6)),st=(k,m)=>`<div class="st ${k}">${Array(m).fill('<i class="sp"></i>').join('')}</div>`;
+ let h=`<div class="tbl"><i class="tab a"></i><i class="tab b"></i><i class="tab c"></i><i class="tab d"></i><div class="felt">${st('tp',n(2))}${st('l',n(3))}<div class="ctr"><div class="row3 tb"><div class="cb">${sc(1)}</div><div class="rv rvt">${rv(2)}</div><div class="cb">${sc(2)}</div></div><div class="row3"><div class="rv l">${rv(3)}</div><div class="hub"><div class="c"><b>東${S.k+1}局</b>${J?` · Honba ${S.hon} · Riichi ${S.stk}`:' · 東圈'}<br><span class="big">${wall}</span> peças restantes${J?' · Dora '+tile(G.ind,'xs'):''}</div><div class="wl">${'<i></i>'.repeat(wn)}</div></div><div class="rv r">${rv(1)}</div></div><div class="row3 tb bb"><div class="cb">${sc(3)}</div><div class="rv">${rv(0)}</div><div class="cb">${sc(0)}</div></div></div>${st('r',n(1))}${st('bt',n(0)+me.melds.length*3)}<div class="fall-layer" aria-hidden="true"></div></div></div>`;
+ const c=me.c.slice();if(G.draw!=null)c[G.draw]--;
+ const hand=[];c.forEach((x,i)=>{for(;x>0;x--)hand.push(i)});
+ const can=!G.over&&!G.pend&&G.turn==0&&(G.draw!=null||me.melds.length&&sum(me.c)%3==2);
+ h+=`<div class="rack"><b>${NAMES[0]}</b>${me.riichi?' · RIICHI':''}${me.flowers&&me.flowers.length?' · Flores '+me.flowers.map(t=>tile(t,'xs')).join(''):''}<div class="rk"><div class="hand">${hand.map(t=>tile(t,'','button',`data-t="${t}" ${can&&!me.riichi?'':'disabled'}`)).join('')}${G.draw!=null?tile(G.draw,'d','button',`data-t="${G.draw}" ${can?'':'disabled'}`):''}</div>${me.melds.length?`<div class="mz"><small>${L().mz} · fora do jogo</small><div class="mr">${me.melds.map(t=>`<span class="mg">${tile(t)}<span class="sd">${tile(t)}</span>${tile(t)}</span>`).join('')}</div></div>`:''}</div></div>`;
+ const bots=[1,2,3].map(p=>{const Q=H[p],count=Q.c.reduce((a,b)=>a+b,0),isActive=G.turn===p&&!G.over,quote=S.speech&&S.speech.visible&&S.speech.speaker===p?S.speech.quote:null;const bubble=quote?`<div class="botquote" role="status">“${htmlEscape(quote[LANG==='en'?'en':'pt'])}”</div>`:'';const backs='<div class="backs" aria-label="'+count+' peças fechadas">'+Array(count).fill(0).map((_,i)=>'<i class="'+(isActive&&i===count-1?'drawn':'')+'"></i>').join('')+'</div>';const meld=Q.melds.length?'<div class="botmeld">'+Q.melds.map(t=>'<span class="meld" title="'+L().mz+'">'+tile(t)+tile(t)+tile(t)+'</span>').join('')+'</div>':'<span class="mut">—</span>';const flowers=Q.flowers&&Q.flowers.length?'<div class="botmeld">Flores: '+Q.flowers.map(t=>tile(t,'xs')).join('')+'</div>':'';return '<div class="botcard '+(isActive?'active':'')+'">'+bubble+'<b>'+NAMES[p]+'</b><span class="botcount">'+count+' peças fechadas</span>'+backs+flowers+'<span class="mut">'+L().mz+': '+Q.melds.length+'</span>'+meld+'<span class="botstate">'+(isActive?'Pensando / na vez':Q.riichi?'Riichi declarado':'Aguardando')+'</span></div>'}).join('');
+ h+='<section class="botwatch"><h2>Mãos dos adversários — ao vivo</h2><div class="botgrid">'+bots+'</div></section>';
+ T.innerHTML=h;
+ let a='';
+ const b=(k,l,alt)=>`<button class="btn ${alt?'alt':''}" data-a="${k}">${l}</button>`;
+ const PD=G.pend&&(G.pend.seat==null||G.pend.seat==0)?G.pend:null;
+ if(PD){if(PD.ron)a+=b('ron',L().ron+'!');if(PD.pon)a+=b('pon',L().pon);a+=b('pass','Passar',1)}
+ else if(can){
+  if(G.tsumo)a+=b('tsumo',L().ts+'!');
+  if(J&&!me.melds.length&&!me.riichi&&riichiAny())a+=`<button class="btn ${G.arm?'on':'alt'}" data-a="rii">${G.arm?'Riichi ✓':'Riichi (1000)'}</button>`;
+ }
+ if(G.over)a+=b('next','Próxima mão');
+ A.innerHTML=a;
+ R.innerHTML=G.over?`<div class="res">${G.rs?resHTML():G.res}</div>`:'';
+}
+function act(k,i){hostAct(k,0)}
+function pick(t){hostPick(t,0)}
+function hostAct(k,s){
+ if(k=='new'){if(s==0)newGame();return}
+ if(k=='next'){if(G&&G.over&&!G.nx){G.nx=1;nextHand()}return}
+ if(!G||G.over)return;
+ const me=G.H[s],pd=G.pend&&G.pend.seat==s?G.pend:null;
+ if(k=='ron'&&pd)return finish(s,pd.p,pd.ron);
+ if(k=='tsumo'&&G.turn==s&&G.tsumo&&!G.pend)return finish(s,null,G.tsumo);
+ if(k=='pass'&&pd){G.pend=null;return askNext()}
+ if(k=='pon'&&pd&&pd.pon){
+  const {p,t}=pd;G.H[p].disc.pop();me.c[t]-=2;me.melds.push(t);
+  G.pend=null;G.pq=[];G.turn=s;G.draw=null;G.tsumo=null;G.last=null;return render()}
+ if(k=='rii'&&G.turn==s&&!G.pend){G.arm=!G.arm;render()}
+}
+function hostPick(t,s){
+ if(!G||G.over||G.pend||G.turn!=s)return;
+ const me=G.H[s];
+ if(!me.c[t]||(me.riichi&&t!==G.draw))return;
+ if(G.arm){
+  if(!riichiOk(t,s))return;
+  me.riichi=true;G.arm=false;S.pts[s]-=1000;S.stk++}
+ discard(s,t)}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#lg1')){dropTableTile();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){show(b.dataset.v);return}
+ if(b.dataset.a=='begin'){newGame();show('game');return}
+ if(b.dataset.lang){setLang(b.dataset.lang);return}
+ if(b.dataset.dif){DIF=b.dataset.dif;setMode();return}
+ if(b.dataset.th){const r=document.documentElement;if(b.dataset.th=='auto')r.removeAttribute('data-theme');else r.dataset.theme=b.dataset.th;return}
+ if(b.dataset.mode){mode=b.dataset.mode;setMode();return}
+ if(b.dataset.t!==undefined){pick(+b.dataset.t);return}
+ if(b.dataset.a)act(b.dataset.a,b.dataset.i)});
+function setMode(){
+ document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode==mode));document.querySelectorAll('[data-dif]').forEach(x=>x.classList.toggle('on',x.dataset.dif==DIF));
+ const rules=$('#start-rules');if(rules)rules.textContent=LANG==='en'?RULES_EN[mode]:RULES[mode]}
+setMode();render();
+
+function isH(p){return p===0}
+function cl(x){return String(x==null?'':x).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,14)}
+function L(){const J=(G&&G.mode?G.mode:mode)=='jp';return J?{pon:'Pon',ron:'Ron',ts:'Tsumo',mz:'Pon (ポン)',tan:'Tanyao 断幺九',dr:'Yakuhai 役牌',bk:'Yakuhai · Bakaze 場風',jk:'Yakuhai · Jikaze 自風',sp:'Chiitoitsu 七対子',tt:'Toitoi 対々和',ch:'Chinitsu 清一色',ho:'Honitsu 混一色',tm:'Menzen Tsumo 門前清自摸和',wr:'Ron (ロン)',wt:'Tsumo (ツモ)'}:{pon:'碰 Pung',ron:'胡 Hu',ts:'自摸 Zìmō',mz:'碰 Pung (Pèng)',tan:'断幺 Duàn yāo',dr:'箭刻 Jiànkè',bk:'圈风刻 Quānfēngkè',jk:'门风刻 Ménfēngkè',sp:'七对 Qī duì',tt:'碰碰和 Pèngpènghú',ch:'清一色 Qīngyīsè',ho:'混一色 Hùnyīsè',tm:'自摸 Zìmō',wr:'胡 Hú (食糊)',wt:'自摸 Zìmō'}}
+function rankHTML(){const o=[0,1,2,3].sort((a,b)=>S.pts[b]-S.pts[a]);return '<b>Fim da partida</b><div class="pay">'+o.map((p,i)=>`<span>${i+1}º ${NAMES[p]}: <b>${S.pts[p]}</b></span>`).join('')+'</div>'}
+function resHTML(){
+ const {w,from,r,d,isD,pts}=G.rs,J=G.mode=='jp',X=L();
+ const reveal=[0,1,2,3].map(p=>{const Q=G.H[p],tl=[];Q.c.forEach((n,i)=>{for(let z=0;z<n;z++)tl.push(i)});tl.push(...(Q.flowers||[]));
+  if(p===w&&from!=null){const wt=G.H[from].disc[G.H[from].disc.length-1];if(wt!==undefined)tl.push(wt)}
+  return `<div class="revealhand"><b>${NAMES[p]}${p===w?' · VENCEDOR':''}${Q.riichi?' · RIICHI':''}</b><div class="row">${Q.melds.map(t=>`<span class="meld" title="${X.mz}">${tile(t)+tile(t)+tile(t)}</span>`).join('')}${tl.map(t=>tile(t)).join('')}</div></div>`}).join('');
+ return `<b>${NAMES[w]}</b> venceu por ${from==null?X.wt:X.wr+' · descarte de '+NAMES[from]}${isD?' (dealer)':''}<br>${r.ys.join(' + ')}<br><b>${r.han} ${J?'han · '+r.fu+' fu':'fan 番'}</b><div class="pay">${d.map((v,i)=>`<span>${NAMES[i]}: <b class="${v>=0?'pl':'mi'}">${v>0?'+':''}${v}</b> (${pts[i]})</span>`).join('')}</div><h2>Mãos reveladas · fim da rodada</h2>${reveal}`}
+function dropTableTile(){
+ const layer=document.querySelector('#table .fall-layer');
+ if(!G||G.over||!layer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const size=Math.max(15,Math.min(25,layer.clientWidth/17)),maxX=Math.max(0,layer.clientWidth-size),maxY=Math.max(0,layer.clientHeight-size*1.35);
+ const e=document.createElement('span'),angle=Math.random()*30-15;
+ e.className='tile-fall';e.style.setProperty('--tw',size+'px');e.style.setProperty('--angle',angle+'deg');
+ e.style.left=Math.random()*maxX+'px';e.style.top=Math.random()*maxY+'px';e.innerHTML=tile(Math.random()*34|0);
+ layer.appendChild(e);lastDropTime=Date.now();
+ requestAnimationFrame(()=>{e.style.opacity='1';e.style.transform=`translateY(0) rotate(${angle}deg)`});
+ setTimeout(()=>{if(!e.isConnected)return;e.style.opacity='0';setTimeout(()=>e.remove(),250)},1800)}
+function maybeDrop(){
+ if(!G||G.over||G.fin||!G.wall)return;
+ const wall=G.wall.length;if(wall===lastDropWall)return;lastDropWall=wall;
+ if(Date.now()-lastDropTime<25000||Math.random()>.03)return;
+ dropTableTile()}
+function render(){renderLocal();maybeDrop()}
+const BN="Tales,Anaximandro,Heráclito,Parmênides,Empédocles,Anaxágoras,Demócrito,Protágoras,Górgias,Sócrates,Platão,Aristóteles,Epicuro,Crisipo,Epicteto,Sêneca,Marco Aurélio,Plotino,Pirro,Carnéades,Lucrécio,Cícero,Boécio,Agostinho,Anselmo,Abelardo,Aquino,Ockham,Montaigne,Erasmo,Maquiavel,Bacon,Hobbes,Descartes,Pascal,Spinoza,Leibniz,Locke,Berkeley,Hume,Rousseau,Voltaire,Diderot,Kant,Hegel,Fichte,Schelling,Schopenhauer,Kierkegaard,Feuerbach,Stirner,Bolzano,Hamann,Herder,Vico,Bentham,Thoreau,Emerson,Comte,Nietzsche,Confúcio,Laozi,Zhuangzi,Mêncio,Xunzi,Mozi,Han Fei,Sun Tzu,Liezi,Buda,Nagarjuna,Vasubandhu,Shankara,Ramanuja,Madhva,Patanjali,Kapila,Kanada,Mahavira,Dharmakirti,Zhu Xi,Wang Yangming,Dogen,Honen,Shinran,Nichiren,Kukai,Hakuin,Ogyu Sorai,Motoori,Avicena,Averróis,Al-Farabi,Al-Ghazali,Ibn Khaldun,Maimônides,Suhrawardi,Kabir,Homero,Hesíodo,Safo,Píndaro,Ésquilo,Sófocles,Eurípides,Aristófanes,Heródoto,Tucídides,Virgílio,Ovídio,Horácio,Dante,Petrarca,Boccaccio,Cervantes,Camões,Marlowe,Milton,Swift,Defoe,Goethe,Schiller,Balzac,Flaubert,Dickens,Austen,Twain,Tolstói,Dostoiévski,Gógol,Púchkin,Melville,Poe,Machado,Qu Yuan,Li Bai,Du Fu,Murasaki,Basho,Kalidasa,Omar Khayyam,Ferdowsi,Hafez,Saadi,Wace,Wacklin,Wadström,Wagstaffe,La Boétie,La Bruyère,Laclos,Labiche,Nerval,Labriola,Basile,Balagtas,Aakjær,Aanrud,Wackernagel,Laboulaye,Lacretelle,La Condamine".split(',');
+const POPULAR_BN=['Thales','Pythagoras','Socrates','Plato','Aristotle','Confucius','Laozi','Buddha','Seneca','Marcus Aurelius','Augustine','Avicenna','Averroes','Machiavelli','Descartes','Spinoza','Locke','Hume','Rousseau','Voltaire','Kant','Hegel','Schopenhauer','Nietzsche','Goethe','Dante','Cervantes','Shakespeare','Jane Austen','Charles Dickens','Edgar Allan Poe','Leo Tolstoy','Fyodor Dostoevsky','Mary Shelley','Victor Hugo','Mark Twain','Machado de Assis','Emily Dickinson','Oscar Wilde'];
+const LESSER_BN=['Aspasia','Hypatia','Musonius Rufus','Porphyry','Iamblichus','Wang Chong','Mozi','Xunzi','Zhu Xi','Wang Yangming','Dogen','Kamo no Chomei','Ikkyu','Yoshida Kenko','Al-Jahiz','Ibn Tufayl','Suhrawardi','Miskawayh','Rabia al-Adawiyya','Fakhr al-Din al-Razi','Mary Astell','Olympe de Gouges','Harriet Martineau','Flora Tristan','Harriet Taylor Mill','Anton Wilhelm Amo','Louise Colet','George Sand','Ann Radcliffe','Maria Edgeworth','Elizabeth Gaskell','Christina Rossetti','George Eliot','Elizabeth Barrett Browning','Almeida Garrett','Alexandre Herculano','Camilo Castelo Branco','Eça de Queirós','Antero de Quental','Maria Firmina dos Reis','José de Alencar','Gonçalves Dias','José Martí','Nikolai Leskov','Ivan Goncharov','Mikhail Saltykov-Shchedrin','Sándor Petőfi','Adam Mickiewicz','József Eötvös','José Asunción Silva','Clorinda Matto de Turner','Juana Manuela Gorriti','Fanny Mendelssohn','Sophie Germain','Harriet Jacobs','Frederick Douglass','Sojourner Truth','Henry David Thoreau','Ralph Waldo Emerson','John Stuart Mill','Auguste Comte','Charles Sanders Peirce','William James','Franz Brentano','Henri Bergson','W.E.B. Du Bois'];
+const POPULAR_SET=new Set(POPULAR_BN),ALL_BN=[...new Set([...BN.filter(n=>n!='Tales'),...POPULAR_BN,...LESSER_BN])];
+let RECENT_BOT_NAMES=[];
+function shuffleNames(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function botNames(){
+ const recent=new Set(RECENT_BOT_NAMES.map(n=>n.toLocaleLowerCase()));
+ const fresh=a=>shuffleNames(a.filter(n=>!recent.has(n.toLocaleLowerCase())));
+ const popular=fresh(POPULAR_BN),lesser=fresh(ALL_BN.filter(n=>!POPULAR_SET.has(n)));
+ const chosen=[],popularCount=Math.random()<.5?1:2;
+ for(let i=0;i<popularCount&&popular.length;i++)chosen.push(popular.pop());
+ for(let i=0;i<3-popularCount&&lesser.length;i++)chosen.push(lesser.pop());
+ const fallback=fresh(ALL_BN.filter(n=>!chosen.includes(n)));
+ while(chosen.length<3&&fallback.length)chosen.push(fallback.pop());
+ RECENT_BOT_NAMES.push(...chosen);RECENT_BOT_NAMES=RECENT_BOT_NAMES.slice(-36);
+ return shuffleNames(chosen)}
+const BOT_QUOTES=[
+ "Curiouser and curiouser!",
+ "We're all mad here.",
+ "Who in the world am I? Ah, that's the great puzzle.",
+ "Oh dear! Oh dear! I shall be too late!",
+ "Begin at the beginning, and go on till you come to the end: then stop.",
+ "Why, sometimes I've believed as many as six impossible things before breakfast.",
+ "You see, but you do not observe.",
+ "The little things are infinitely the most important.",
+ "Data! data! data! I can't make bricks without clay.",
+ "There is nothing more deceptive than an obvious fact.",
+ "The world is full of obvious things which nobody by any chance ever observes.",
+ "There's no place like home.",
+ "Happiness is the best thing in the world.",
+ "It is a truth universally acknowledged...",
+ "I could easily forgive his pride, if he had not mortified mine.",
+ "There is no charm equal to tenderness of heart.",
+ "Beware; for I am fearless, and therefore powerful.",
+ "Nothing is so painful to the human mind as a great and sudden change.",
+ "I ought to be thy Adam, but I am rather the fallen angel.",
+ "Call me Ishmael.",
+ "I know not all that may be coming, but be it what it will, I'll go to it laughing.",
+ "God bless us, every one!",
+ "Mankind was my business.",
+ "I will honour Christmas in my heart, and try to keep it all the year.",
+ "I loved her against reason, against promise, against peace, against hope, against happiness.",
+ "Take nothing on its looks; take everything on evidence.",
+ "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+ "Reader, I married him.",
+ "Listen to them—the children of the night. What music they make!",
+ "There is no intelligence where there is no change and no need of change.",
+ "It sounds plausible enough tonight, but wait until tomorrow.",
+ "There is nothing—absolutely nothing—half so much worth doing as simply messing about in boats.",
+ "Fifteen men on the dead man's chest—Yo-ho-ho, and a bottle of rum!",
+ "Where you tend a rose, my lad, a thistle cannot grow.",
+ "To define is to limit.",
+ "The only way to get rid of a temptation is to yield to it."
+];
+const BOT_QUOTES_PT=[
+ "Que coisa mais curiosa!",
+ "Aqui somos todos loucos.",
+ "Quem sou eu, afinal? Eis o grande enigma.",
+ "Ai, ai! Vou me atrasar!",
+ "Comece pelo começo e siga até o fim; então pare.",
+ "Às vezes, acreditei em até seis coisas impossíveis antes do café da manhã.",
+ "Você vê, mas não observa.",
+ "As pequenas coisas são infinitamente as mais importantes.",
+ "Dados! Não posso fazer tijolos sem barro.",
+ "Nada é mais enganoso do que um fato óbvio.",
+ "O mundo está cheio de coisas óbvias que ninguém observa.",
+ "Não há lugar como o nosso lar.",
+ "A felicidade é a melhor coisa do mundo.",
+ "É uma verdade universalmente reconhecida...",
+ "Eu poderia perdoar seu orgulho, se ele não tivesse ferido o meu.",
+ "Não há encanto igual à ternura do coração.",
+ "Cuidado: não temo nada e, por isso, sou poderoso.",
+ "Nada é tão doloroso para a mente humana quanto uma mudança grande e repentina.",
+ "Eu deveria ser teu Adão, mas sou antes o anjo caído.",
+ "Chame-me Ishmael.",
+ "Não sei o que vem por aí, mas, seja o que for, irei ao encontro rindo.",
+ "Deus nos abençoe, a todos!",
+ "A humanidade era o meu negócio.",
+ "Guardarei o Natal no coração e tentarei mantê-lo durante todo o ano.",
+ "Eu a amei contra a razão, as promessas, a paz, a esperança e a felicidade.",
+ "Não se guie pelas aparências; guie-se pelas provas.",
+ "Não sou um pássaro, e nenhuma rede me prende: sou livre, com vontade própria.",
+ "Leitor, casei-me com ele.",
+ "Escute-os: os filhos da noite. Que música fazem!",
+ "Não há inteligência onde não há mudança nem necessidade de mudança.",
+ "Parece plausível esta noite, mas espere até amanhã.",
+ "Nada vale tanto a pena quanto simplesmente passear de barco.",
+ "Quinze homens sobre o baú do morto — iô-ho-ho, e uma garrafa de rum!",
+ "Onde cultivas uma rosa, meu rapaz, um cardo não pode crescer.",
+ "Definir é limitar.",
+ "A única maneira de se livrar de uma tentação é ceder a ela."
+];
+const BOT_SPEECH_CHANCE=.62;
+var DIF='f';
+const SM={f:[.25,0],n:[.12,.1],d:[0,.15]},MIS={f:.3,n:.12,d:0},RI={f:.15,n:.7,d:1},MISS={f:.2,n:.05,d:0};
+function thinkMs(){return 350+Math.random()*550}
+function drawFor(p){
+ const w=G.wall,P=G.H[p],pr=SM[DIF][isH(p)?0:1];
+ if(pr>0&&Math.random()<pr&&w.length>22){
+  const nm=P.melds.length,base=sh(P.c,nm),look=Math.min(8,w.length-14);
+  for(let k=0;k<look;k++){const i=w.length-1-k,t=w[i];if(G.mode=='cn'&&t>=34)continue;P.c[t]++;const v=sh(P.c,nm);P.c[t]--;if(v<base){w.splice(i,1);return t}}
+ }
+ return w.pop()}
+const SITE='Mahjong Anu';
+try{LANG=localStorage.getItem('mj_lang')||(String(navigator.language||'').slice(0,2)=='en'?'en':'pt')}catch(e){}
+const EN=[["· você", "· you"], ["Nova partida", "New game"], ["Próxima mão", "Next hand"], ["Passar", "Pass"], ["Fim da partida", "Game over"], ["Empate", "Draw"], [": a muralha acabou.", ": the wall ran out."], ["Escolha um modo e toque em", "Choose a mode and tap"], ["Sua vez: toque em uma peça para descartar.", "Your turn: tap a tile to discard."], ["Você pode reagir ao descarte.", "You can react to the discard."], ["Aguardando os robôs...", "Waiting for the bots..."], ["Riichi: escolha o descarte", "Riichi: choose the discard"], ["Esse descarte não deixa a mão em tenpai.", "That discard does not leave the hand in tenpai."], ["Descarte uma peça que deixe a mão em tenpai.", "Discard a tile that leaves the hand in tenpai."], ["peças restantes", "tiles left"], ["peças fechadas", "concealed tiles"], ["Pensando / na vez", "Thinking / on turn"], ["Riichi declarado", "Riichi declared"], ["Aguardando", "Waiting"], ["Mãos dos adversários — ao vivo", "Opponents' hands · live"], ["Mãos reveladas · fim da rodada", "Revealed hands · end of round"], ["venceu por", "won by"], ["descarte de", "discard from"], ["VENCEDOR", "WINNER"], ["fora do jogo", "out of play"], ["Jogar", "Play"], ["Conheça as peças", "Learn the tiles"], ["Configurações", "Settings"], ["Man · caracteres", "Man · characters"], ["Pin · círculos", "Pin · circles"], ["Sou · bambus", "Sou · bamboo"], ["Ventos", "Winds"], ["Leste", "East"], ["Sul", "South"], ["Oeste", "West"], ["Norte", "North"], ["Dragões", "Dragons"], ["Vermelho", "Red"], ["Verde", "Green"], ["Branco", "White"], ["Peças especiais", "Special tiles"], ["1 Sou · pavão", "1 Sou · peacock"], ["Flores e estações", "Flowers and seasons"], ["Primavera", "Spring"], ["Verão", "Summer"], ["Outono", "Autumn"], ["Inverno", "Winter"], ["Ameixeira", "Plum"], ["Orquídea", "Orchid"], ["Crisântemo", "Chrysanthemum"], ["Bambu", "Bamboo"], ["Riichi: 136 peças. MCR: 144 peças, incluindo flores e estações.", "Riichi: 136 tiles. MCR: 144 tiles, including flowers and seasons."], ["Modo de jogo", "Game mode"], ["日本 Japonês", "日本 Japanese"], ["中国 MCR Chinês", "中国 MCR Chinese"], ["Vale a partir da próxima partida. No Fácil as mãos iniciais são equilibradas, os robôs erram mais e pensam mais devagar.", "Applies from the next game. On Easy the starting hands are balanced, the bots make more mistakes and think more slowly."], ["Vale a partir da próxima partida.", "Applies from the next game."], ["Dificuldade dos robôs", "Bot difficulty"], ["Fácil", "Easy"], ["Difícil", "Hard"], ["Tema", "Theme"], ["Claro", "Light"], ["Escuro", "Dark"], ["Idioma", "Language"], ["Riichi simplificado: 25.000 pontos e quatro mãos do leste. É preciso ter yaku; inclui riichi, dora, dealer e honba. Não inclui chi, kan, pinfu nem tipos de espera.", "Simplified Riichi: 25,000 points and four East hands. A yaku is required; includes riichi, dora, dealer and honba. No chi, kan, pinfu or wait types."], ["MCR básico: começa em 0 pontos e usa 144 peças com flores. A vitória exige pelo menos 8 fan. Esta versão não inclui chi, kan ou todos os 81 padrões do regulamento; joga quatro mãos do leste.", "Basic MCR: starts at 0 points and uses 144 tiles including flowers. A win needs at least 8 fan. This version omits chi, kan and some of the 81 patterns; four East hands."], ["Você", "You"], ["Jogador", "Player"], ["Conectado como", "Signed in as"], ["Entrando...", "Signing in..."]].sort((a,b)=>b[0].length-a[0].length);
+const EN_EXTRA=[["Começar partida","Start game"],["Regras antes de jogar","Rules before play"],["Regras","Rules"],["Voltar","Back"]];
+const ORIG=new WeakMap(),LAST=new WeakMap();
+function trText(t){let r=t;for(const [a,b] of [...EN,...EN_EXTRA])if(r.indexOf(a)>=0)r=r.split(a).join(b);return r}
+function localize(){
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){
+  const p=n.parentNode&&n.parentNode.nodeName;if(p=='SCRIPT'||p=='STYLE'||p=='TEXTAREA')continue;
+  if(!ORIG.has(n)||(LAST.has(n)&&n.nodeValue!==LAST.get(n)))ORIG.set(n,n.nodeValue);
+  const o=ORIG.get(n),d=LANG=='en'?trText(o):o;
+  if(n.nodeValue!==d)n.nodeValue=d;
+  LAST.set(n,d)}
+ document.querySelectorAll('[placeholder]').forEach(e=>{if(!e.dataset.ph)e.dataset.ph=e.getAttribute('placeholder');e.setAttribute('placeholder',LANG=='en'?trText(e.dataset.ph):e.dataset.ph)});
+ document.documentElement.lang=LANG}
+function setLang(l){LANG=l;try{localStorage.setItem('mj_lang',l)}catch(e){}document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('on',x.dataset.lang==l));setMode();localize()}
+const ANU="<svg viewBox=\"0 0 52 48\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"translate(0 0)\"><path d=\"M18 31 6 46l6 1 12-13z\" fill=\"currentColor\"/><ellipse cx=\"24\" cy=\"26\" rx=\"13\" ry=\"8.500\" transform=\"rotate(-38 24 26)\" fill=\"currentColor\"/><circle cx=\"33\" cy=\"15\" r=\"6.500\" fill=\"currentColor\"/><path d=\"M33 9.500C37 2 46 5 47 16c-3-1-7 0-10 3z\" fill=\"currentColor\"/><path d=\"M15 22c6-7 17-6 20 3-6 4-13 7-21 9-1-4-1-8 1-12z\" fill=\"currentColor\" style=\"stroke:var(--lgbg,#5b5b68)\" stroke-width=\"1.600\"/><path d=\"M18 27l12-3m-14 8 13-4m-11 8 8-3\" style=\"stroke:var(--lgbg,#5b5b68)\" stroke-width=\"1.200\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"14\" r=\"1.900\" fill=\"#f3efe6\"/><circle cx=\"34.500\" cy=\"14\" r=\".8\" fill=\"#111\"/><path d=\"M23 33v8m5-9v8\" stroke=\"currentColor\" stroke-width=\"2.200\" stroke-linecap=\"round\"/></g><path d=\"M8 42.500h38\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-width=\"2.500\" stroke-linecap=\"round\"/></svg>";
+function show(v){['menu','start','game','tiles','set'].forEach(x=>$('#v-'+x).classList.toggle('off',x!=v));$('#hb').classList.toggle('off',v=='menu');window.scrollTo(0,0);if(v=='game')render()}
+function buildTiles(){
+ const f=(t,n)=>`<figure class="pc">${tile(t)}<figcaption>${n}</figcaption></figure>`;
+ const g=(h,a)=>`<h2>${h}</h2><div class="pg">${a.join('')}</div>`;
+ const nums=(b,n)=>Array.from({length:9},(_,i)=>f(b+i,(i+1)+' '+n));
+ $('#tiles').innerHTML=g('Man · caracteres',nums(0,'Man'))+g('Pin · círculos',nums(18,'Pin'))+g('Sou · bambus',nums(9,'Sou'))+g('Ventos',['Leste','Sul','Oeste','Norte'].map((n,i)=>f(27+i,n)))+g('Dragões',['Vermelho','Verde','Branco'].map((n,i)=>f(31+i,n)))+g('Flores e estações',['Primavera','Verão','Outono','Inverno','Ameixeira','Orquídea','Crisântemo','Bambu'].map((n,i)=>f(34+i,n)))+'<p class="mut">Riichi: 136 peças. MCR: 144 peças, incluindo flores e estações.</p>';
+}
+buildTiles();setMode();show('menu');
+$('#sn').textContent=SITE;$('#sn2').textContent=SITE;$('#lg1').innerHTML=ANU;$('#lg2').innerHTML=ANU;document.title=SITE+' 麻雀';setLang(LANG);
+new MutationObserver(()=>{clearTimeout(LT);LT=setTimeout(localize,25)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+</script>
+</body>
+</html>
